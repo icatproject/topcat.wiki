@@ -1,5 +1,3 @@
-# TopCAT Configuration
-
 TopCAT v2 is configured using 4 files:
 
  - topcat-setup.properties
