@@ -130,7 +130,7 @@ The site object covers the configuration which are not specific to a particular 
   - The grid configuration for Cart tab
   - The grid cofniguration for Download tab
   - The metaTab panel for facilities browse
-  - Html pages you wish to add to TopCAT. About, Contact, Help pages etc.
+  - Html pages you wish to add to TopCAT such as About, Contact, Help pages etc.
 
 
 
