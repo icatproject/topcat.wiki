@@ -89,7 +89,6 @@ A simplified summary of the configuration object is shown below:
             "title" : "string",
             "icatUrl": "string",
             "idsUrl": "string",
-            "idsIsToLevel": boolean,
             "facilityId": integer,
             "hierarchy" : [
                 "string"
