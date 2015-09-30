@@ -1,5 +1,5 @@
 Welcome to the topcat wiki!
 
-[Installation]
+[TopCAT Installation Guide](https://github.com/icatproject/topcat/wiki/TopCAT-Installation-Guide)
 
-[Topcat Configuration](https://github.com/icatproject/topcat/wiki/TopCAT-Configuration)
+[TopCat Configuration Guide](https://github.com/icatproject/topcat/wiki/TopCAT-Configuration)
