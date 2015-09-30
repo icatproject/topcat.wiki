@@ -8,7 +8,7 @@
     - topcat.json
     - lang.json
     - topcat.css
-  4. Configure each of the 5 files as required. They should be self explanatory. For configuration of topcat.properties, please see the [topcat configuration wiki](https://github.com/icatproject/topcat/wiki/TopCAT-Configuration).
+  4. Configure each of the 5 files as required. For configuration of topcat.properties, please see the [topcat configuration wiki](https://github.com/icatproject/topcat/wiki/TopCAT-Configuration).
   5. Change permission of the properties file to 0600
     `chmod 0600 *.properties`
   6. Make setup script executable:
