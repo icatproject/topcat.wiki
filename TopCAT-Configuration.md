@@ -1,9 +1,10 @@
-TopCAT v2 is configured using 4 files:
+TopCAT v2 is configured using 5 files:
 
  - topcat-setup.properties
  - topcat.properties
  - topcat.json
  - lang.json
+ - topcat.css
 
 #### topcat-setup.properties
 
@@ -29,7 +30,7 @@ Here you configure how your icat data should be viewed. You can also create stat
 
 This file is copied to the glassfish application web config directory on installation.
 
-Please note this json file is deleted from the application web directory on topcat reinstallation. If you want to change settings, we recommend you not to edit this file directly in the web directory. Instead, edit the json file in the extracted install directory and do a reinstall. You will not lose your settings this way.
+Please note this json file is deleted from the application web directory on topcat reinstallation. We recommend you not to edit this file directly in the web directory. Instead, edit the json file in the extracted install directory and do a reinstall. You will not lose your settings this way.
 
 #### lang.json
 
@@ -37,10 +38,17 @@ This json file configures all text on the TopCAT frontend. Static html pages can
 
 This file is copied to the glassfish application web languages directory on installation.
 
-Please note this json file is deleted from the application web directory on topcat reinstallation. If you want to change settings, we recommend you not to edit this file directly in the web directory. Instead, edit the json file in the extracted install directory and do a reinstall. You will not lose your settings this way.
+Please note this json file is deleted from the application web directory on topcat reinstallation. We recommend you not to edit this file directly in the web directory. Instead, edit the json file in the extracted install directory and do a reinstall. You will not lose your settings this way.
 
 TopCAT v2 uses angular-translate to in order to store text in a single file. The file contains a single json object. Please see the "Teaching your app a language" section from the [angular-translate guide ](https://angular-translate.github.io/docs/#/guide/02_getting-started) for details. You should use the lang.json.example that comes with the topcat distro as your starting point.
 
+#### topcat.css
+
+An empty style sheet to to allow you to customise your TopCAT site.
+
+This file is copied to the glassfish application web languages styles directory on installation.
+
+Please note this css file is deleted from the application web directory on topcat reinstallation. We recommend you not to edit this file directly in the web directory. Instead, edit the css file in the extracted install directory and do a reinstall. You will not lose your settings this way.
 
 ### topcat.json options
 
