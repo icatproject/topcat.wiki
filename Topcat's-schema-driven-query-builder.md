@@ -174,6 +174,71 @@ each relationship's variableName to the relationship's entityType.
 	});
 ```
 
+### Examples
+Inspection of the icatSchema in the browser shows an example of the calculated `variablePaths` for `dataset` to be:
+
+```javascript
+  variablePaths: {...}
+    datafile: Array [ "datafiles" ]
+    ​​​datafileFormat: Array [ "datafiles", "datafileFormat" ]
+    datafileParameter: Array [ "datafiles", "parameters" ]
+    datafileParameterType: Array(3) [ "datafiles", "parameters", "type" ]
+    dataset: Array [ "investigation", "datasets" ]
+    datasetParameter: Array [ "parameters" ]
+    datasetParameterType: Array [ "parameters", "type" ]
+    datasetSample: Array [ "sample" ]
+    datasetType: Array [ "type" ]
+    facility: Array [ "investigation", "facility" ]
+    facilityCycle: Array(3) [ "investigation", "facility", "facilityCycles" ]
+    instrument: Array(3) [ "investigation", "facility", "instruments" ]
+    instrumentScientist: Array(5) [ "investigation", "facility", "instruments", … ]
+    instrumentScientistPivot: Array(4) [ "investigation", "facility", "instruments", … ]
+    investigation: Array [ "investigation" ]
+    investigationInstrument: Array(3) [ "investigation", "investigationInstruments", "instrument" ]
+    investigationInstrumentPivot: Array [ "investigation", "investigationInstruments" ]
+    investigationParameter: Array [ "investigation", "parameters" ]
+    investigationParameterType: Array(3) [ "investigation", "parameters", "type" ]
+    investigationSample: Array [ "investigation", "samples" ]
+    investigationStudy: Array(3) [ "investigation", "studyInvestigations", "study" ]
+    investigationUser: Array(3) [ "investigation", "investigationUsers", "user" ]
+    investigationUserPivot: Array [ "investigation", "investigationUsers" ]
+    publication: Array [ "investigation", "publications" ]
+    studyInvestigationPivot: Array [ "investigation", "studyInvestigations" ]
+```
+
+and the `variableEntityTypes` (across all entities) are:
+
+```javascript
+  variableEntityTypes: {...}
+    dataCollectionParameter: "dataCollectionParameter"
+    datafile: "datafile"
+    datafileFormat: "datafileFormat"
+    datafileParameter: "datafileParameter"
+    datafileParameterType: "parameterType"
+    dataset: "dataset"
+    datasetParameter: "datasetParameter"
+    datasetParameterType: "parameterType"
+    datasetSample: "sample"
+    datasetType: "datasetType"
+    facility: "facility"
+    facilityCycle: "facilityCycle"
+    instrument: "instrument"
+    instrumentScientist: "user"
+    instrumentScientistPivot: "instrumentScientist"
+    investigation: "investigation"
+    investigationGroup: "grouping"
+    investigationInstrument: "instrument"
+    investigationInstrumentPivot: "investigationInstrument"
+    investigationParameter: "investigationParameter"
+    investigationParameterType: "parameterType"
+    investigationSample: "sample"
+    investigationStudy: "study"
+    investigationUser: "user"
+    investigationUserPivot: "investigationUser"
+    publication: "publication"
+    studyInvestigationPivot: "studyInvestigation"
+```
+
 ### Refactoring potential
 
 With issue #392 in mind, if we were to move the query construction from Javascript to Java, then this code
