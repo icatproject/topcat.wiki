@@ -823,6 +823,8 @@ The .where() method is used in the following places (excluding those within the 
       .where(entity.type + ".id = " + entity.id);
 ```
 
+Note: meta-panel.controller's use of the queryBuilder is slightly unusual - see below.
+
   * my-data.controller
 
 ```javascript
@@ -883,6 +885,40 @@ in ISIS, a custom where clause is used in the "Run Number" column:
                             "where": "datafileParameterType.name = 'run_number'"
                         },
 ```
+
+## Special case: meta-panel.controller
+
+Though meta-panel.controller uses the IcatQueryBuilder, it doesn't trigger the variable-driven join calculations, as the query it constructs does not refer to variables used in the meta-tab fields. Instead, it has a hard-wired list of inclusions in the code, depending on the current entityType:
+
+```
+            var queryBuilder = facility.icat().queryBuilder(entity.type).where(entity.type + ".id = " + entity.id);
+
+            if(entity.type == 'instrument'){
+                queryBuilder.include('instrumentScientist');
+            }
+
+            if(entity.type == 'investigation'){
+                queryBuilder.include('user');
+                queryBuilder.include('investigationParameterType');
+                queryBuilder.include('sample');
+                queryBuilder.include('publication');
+                queryBuilder.include('study');
+                queryBuilder.include('investigationUser');
+                queryBuilder.include('studyInvestigation');
+            }
+
+            if(entity.type == 'dataset'){
+                queryBuilder.include('datasetParameterType');
+                queryBuilder.include('sample');
+                queryBuilder.include('datasetType');
+            }
+
+            if(entity.type == 'datafile'){
+                queryBuilder.include('datafileParameterType');
+                queryBuilder.include('datafileFormat');
+            }
+```
+This means that for each entityType, the set of variables available in the meta-tabs is limited to those reachable via the hard-wired inclusions. I do not know why a particular set of inclusions was chosen; it may have been driven by the requirements at the time. (The study and studyInvestigation inclusions were added to the investigation case recently so that study details can be referenced.)
 
 ## Ad-hoc query constructions
 
