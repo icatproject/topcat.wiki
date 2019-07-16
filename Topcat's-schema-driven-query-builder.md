@@ -371,15 +371,22 @@ For entityTypes other than 'proposal', the construction is:
 	]);
 ```
 
-So when build() has no arguments, for a given entityType of `"dataset"` this adds the following to the `out` list:
+So when build() has no arguments, for a given entityType of `"dataset"` this adds the following pair of lists to the `out` list:
 
 ```javascript
-    ["select distinct dataset", "from Dataset dataset"]
+    ["select distinct ?", "dataset"], ["from ? ?", "Dataset", "dataset"]
 ```
 
-(.safe() converts a String into a SafeString, which is defined in helpers.service. It does not do any real
+(Strictly, the three instances of "dataset" and "Dataset" in these lists are not simple strings: .safe() converts a String into a SafeString, which is defined in helpers.service. It does not do any real
 processing on the string (e.g. to make it safe) but is used to *declare* that the string is safe, and so does not
 require any special processing in later steps.)
+
+Much later, this will be processed to create the query fragment:
+
+```javascript
+    "select distinct dataset from Dataset dataset"
+```
+
 
 A similar but
 completely separate construction is made when the query's entityType is 'proposal' (roughly: at this point,
