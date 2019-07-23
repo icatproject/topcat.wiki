@@ -927,6 +927,8 @@ Though meta-panel.controller uses the IcatQueryBuilder, it doesn't trigger the v
 ```
 This means that for each entityType, the set of variables available in the meta-tabs is limited to those reachable via the hard-wired inclusions. I do not know why a particular set of inclusions was chosen; it may have been driven by the requirements at the time. (The study and studyInvestigation inclusions were added to the investigation case recently so that study details can be referenced.)
 
+_There may be an error here: I have noticed that actual queries generated for the meta-panel never seem to include any samples. I suspect that instead of `.include("sample")` the investigation and dataset cases should do `.include("investigationSample")` and `.include("datasetSample")` instead. Yet no-one seems to have complained!_
+
 ## Ad-hoc query constructions
 
 There are a number of query constructions in Topcat that do not use the IcatQueryBuilder, presumably because they are relatively trivial for the most part.
