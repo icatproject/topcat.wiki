@@ -116,7 +116,9 @@ So look for references to `stateParams`: 18 matches in yo/app/.  Most are not re
 In the end, the most promising-looking match is back in tc-icat-entity.service, where `this.browse()` calls `this.stateParams()` then does some sort of state hierarchy 
 pushing and finally does `$state.go(state, params, goOptions)` which I think does what I expected.
 
-I conclude - eventually! - that `$state.params.datasetId` is set (only) when the user is browsing a dataset; and so in this case, the Upload button, if present,
+Note that `this.stateParams()` builds its output map using `this.thisAndAncestors()`; the result is that the map contains entityId values for not just the current entity but also all of its ancestor entities. So, for a Dataset, `$state.params` will include `datasetId`, `investigationId` and (via a special case) `proposalId`.
+
+I conclude - eventually! - that `$state.params.datasetId` is set (only) when the user is browsing (the datafiles within) a dataset; and so in this case, the Upload button, if present,
 will allow the user to add files to the current dataset.
 
 As the enableUpload property can only be set for browse.dataset and browse.datafile, this means that the datasetId can only be set when the user is browsing _within_ a particular dataset, i.e. the datafiles within it.
