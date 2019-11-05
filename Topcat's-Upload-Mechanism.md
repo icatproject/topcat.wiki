@@ -119,7 +119,7 @@ pushing and finally does `$state.go(state, params, goOptions)` which I think doe
 I conclude - eventually! - that `$state.params.datasetId` is set (only) when the user is browsing a dataset; and so in this case, the Upload button, if present,
 will allow the user to add files to the current dataset.
 
-As the enableUpload property can only be set for browse.dataset and browse.datafile, this means that the datafileId can only be set when the user is browsing _within_ a particular dataset, i.e. the datafiles within it.
+As the enableUpload property can only be set for browse.dataset and browse.datafile, this means that the datasetId can only be set when the user is browsing _within_ a particular dataset, i.e. the datafiles within it.
 
 _(End of digression)_.
 
