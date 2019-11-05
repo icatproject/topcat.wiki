@@ -182,7 +182,21 @@ to upload the files in chunks using a `ws://` or `wss://` url based on the Topca
             var currentUrl = topcatUrl + "/topcat/ws/user/upload?" + ...;
 ```
 
-(where `...` are the url-encoded parameters.) During the upload, the code updates the percentage progress of
+where `...` are the url-encoded parameters; these include:
+
+```
+            facilityName: facility.config().name,
+            sessionId: facility.icat().session().sessionId,
+            datasetId: datasetId,
+            datafileFormatId: facility.config().idsUploadDatafileFormatId,
+            name: file.name,
+            contentLength: file.size
+```
+The code appears to generate a separate request for each file; but the iteration over the list of files is a
+somewhat convoluted combination of recursion and/or connection callback functions and list-shifting. (It doesn't help that the inner function that
+does the real work is _also_ called upload()!)
+
+During the upload, the code updates the percentage progress of
 each file, which is displayed in the upload-area directive view. (See the definition of the `readChunk()` function,
 and the `reader.onload()` function defined within it.)
 
@@ -204,5 +218,23 @@ and the main methods are annotated with `@OnOpen`, `@OnClose`, `@OnError` and `@
 The class maintains a map from `Session` to (single instances of) an internal class `Upload` (i.e. at any one time there is at most one Upload per Session).
 The `@OnOpen` method adds a new Upload instance to the map; the `@OnClose` method removes it.
 
-The Upload class constructor takes a Session, from which it extracts the parameters (supplied in the `/topcat/ws/user/upload` URL), and uses these to construct an /ids/put request. The `@OnMessage` method appears to be what triggers the actual writing of file data to the IDS (by calling `Upload.write()`).
+The Upload class constructor takes a Session, from which it extracts the parameters (supplied in the `/topcat/ws/user/upload` URL, see above), and uses these to construct an /ids/put request (that is sent to the IDS associated with
+the facility (name) in topcat.properties). The `@OnMessage` method appears to be what triggers the actual writing of file data to the IDS (by calling `Upload.write()`).
+
+I presume that the IDS will use its configured storage mechanism to associate the data in the request body with the filename supplied in the parameters.
+
+#### Some thoughts on storage vs. retrieval
+
+_This is only relevant if uploading is enabled in Topcat._
+
+Do any facilities use separate IDS instances for storage and retrieval, possibly for performance reasons?
+(I think that DLS use a separate IDS for ingestion, but do not allow uploads through Topcat.)
+
+IdsUploadProxy is coded to use the IDS url that is associated with the facility name in topcat.properties.
+If the same configuration property is used elsewhere in the server side for data retrieval (I have not checked),
+then such a separation will not be possible _on the server side_.
+
+Note however that the client (Javascript) side obtains its IDS urls from topcat.json (and can be configured with
+different IDS urls for each download type); so it is possible for the client and server side to use different IDS
+urls. The client-side IDS urls will be used solely for retrieval; only the server-side URL _might_ be used for storage.
 
