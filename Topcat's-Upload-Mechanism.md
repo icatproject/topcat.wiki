@@ -118,6 +118,11 @@ pushing and finally does `$state.go(state, params, goOptions)` which I think doe
 
 Note that `this.stateParams()` builds its output map using `this.thisAndAncestors()`; the result is that the map contains entityId values for not just the current entity but also all of its ancestor entities. So, for a Dataset, `$state.params` will include `datasetId`, `investigationId` and (via a special case) `proposalId`.
 
+(Actually, it's somewhat more complicated than this. If the current state name starts with `home.browse.facility.` (which matches the state name constructed by `this.browse()`) then `this.stateParams()` doesn't use
+`thisAndAncestors` but clones the current `$state.params` then adds (or changes) the current `entityTypeId`. I _assume_ that if Upload needs the
+`investigationId` and the state name matches the pattern, then it is already present in `$state.params`. If the state doesn't match the pattern, then
+I assume that `investigationId` will be added via `thisAndAncestors()`.)
+
 I conclude - eventually! - that `$state.params.datasetId` is set (only) when the user is browsing (the datafiles within) a dataset; and so in this case, the Upload button, if present,
 will allow the user to add files to the current dataset.
 
