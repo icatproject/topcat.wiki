@@ -1084,3 +1084,104 @@ I am not certain what most of this does! The last part appears to be triggering 
 This defines the schema for the entities used in Topcat's server side's persistent storage: cart, cartItem, download, downloadItem and parentEntity.
 This appears only to be referenced directly by helpers.setupTopcatGridOptions, where it is used to determine the type of each column's field.
 
+
+## Top-level components
+
+Perhaps I should have covered these first! But these are parts of Topcat that I've not seemed to need to know in any depth, even though they're what
+brings it all together; and I don't think they make much sense without understanding something about the components that they use.
+
+### app.js
+
+This defines 'app' as the top-level Topcat module; but it does much more besides. I can't claim to understand everything that's in here...
+
+#### window.registerTopcatPlugin
+
+This takes a function `fn` and applies it to the last (?) script in the document, then stores the result in a `plugins` list.
+It doesn't appear to be called from anywhere within the Topcat code, so I presume it's used by plugins to register themselves with Topcat.
+
+#### deferred bootstrapper
+
+A large section of code defines a "deferred bootstrapper" - whatever that is! I presume that the `resolve` element is something to do with property injection.
+
+`APP_CONFIG` is mapped to a function that:
+
+  * determines which configuration file to load (topcat_dev.json on specific (development) ports, topcat.json otherwise).
+  * parses the JSON in topcat.json (this is where the infamous "Invalid topcat.json" alert comes from).
+  * for each configured facility, if icatUrl is not defined then this queries the idsUrl for it.
+    _(One consequence of this is that if ANY facility is configured this way, then if that facility does not respond, or cannot be reached, then Topcat can fail during startup - even if no-one tries to log into that facility. This has caused problems with development instances that have ISIS dev in their configuration (including the original Travis build!) I modified the code here so that it will attempt to continue without the facility; but the alert still caused issues with Travis. This is why the topcat.json used for Travis contains only the LILS facility.)_
+  * if a facility's configuration does not specify any authenticators, it queries the facility's ICAT for its list of authenticators.
+    _So topcat.json need not list the authenticators (unless it wants to change any properties), so long as ICAT can be queried for them._
+  * determines whether or not `maintenanceMode` is on.
+  * finally, a large chunk of code adds any plugin scripts and stylesheets to the document, then waits for them to load before continuing.
+  
+`LANG` is mapped to a function that attempts to parse lang.json.
+
+#### app, etc.
+
+At this point, the Topcat main module `app` is created.
+
+#### Plugin loading
+
+Next is another chunk of code (an IIFE) that has something to do with checking whether or not all plugins have loaded. I last looked at this a long time ago;
+if I remember correctly it works by adding an extra function call to be called last by each plugin that sets a flag that tells Topcat that the plugin has finished loading.
+
+#### Configuration validation
+
+The next code fragment:
+
+```
+app.run(function(APP_CONFIG, LANG, objectValidator){...
+```
+
+appears to validate Topcat's configuration against any configuration schemas defined by plugins. I _think_ this also validates against Topcat's own schema.
+
+#### Configuration for tooltips, ..., logging
+
+I think these are fairly trivial / verge on boilerplating. I've always ignored them!
+
+#### State provision
+
+This defines the top-level state mapping that maps states (such as 'home', 'home.browse', 'login') to urls, templates/views and controllers.
+I think it's fairly self-descriptive for the most part.  A few points:
+
+  * Note how maintenance mode is handled; I think this defines 'maintenance-mode' as the only possible state when maintenanceMode is on.
+  * the url for 'home.search.results' contains what looks like declarations of its parameters
+  * a few urls (e.g. for 'doi-redirect') form REST-like paths ('/doi-redirect/:facilityName/:entityType/:entityId')
+
+#### $httpProvider
+
+This appears to add request counting to HTTP methods (and failures).
+
+#### Last few app.run() calls
+
+  * something about cross-site scripting (comment: "add plugin hosts to cross site scripting white list")
+  * something about setting $rootScope.$state and $rootScope.$stateParams
+  * a declaration of event handlers for:
+    * $stateChangeStart - save the last state (unless the user is logging in or out?)
+    * $stateChangeError - on authentication errors go to the 'login' state.
+      _Note the use of location: 'replace' here to preserve browser Back-button behaviour_
+  * something about the PageCreatorService and RouteCreatorService
+  * something about running plugin setups (with timeouts?)
+
+
+### encode-uri-component
+
+I have never looked at this before, have no idea why it's here, or even if it is still being used.
+
+### jsonlint.js
+
+Another file I have never looked at before.  It claims to be a parser generated by "Jison".
+
+## Views
+
+**TODO** However, for the most part the views are fairly obvious, with the real work being done in the corresponding controllers.
+
+### index.html
+
+Topcat's main page.  Pulls in all the scripts.  Defines the navigation bar, footer and cookie message.
+
+I recall adding the 'loading_message' div to display "Loading..." during startup; but I can't remember how it works with the ng-cloak attribute on the body!
+The intention was to avoid showing just a blank screen while Topcat starts up; and if Topcat hangs (or dies) during startup, then "Loading..." is left on-screen,
+which was considered (slightly) better than a mere blank page!
+
+
