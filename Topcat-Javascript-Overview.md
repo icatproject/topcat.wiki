@@ -1,4 +1,3 @@
-# Topcat Javascript Overview
 Brian Ritchie, Nov 2019
 
 ## Introduction
@@ -1174,7 +1173,7 @@ Another file I have never looked at before.  It claims to be a parser generated 
 
 ## Views
 
-**TODO** However, for the most part the views are fairly obvious, with the real work being done in the corresponding controllers.
+For the most part the views are fairly obvious, with the real work being done in the corresponding controllers.
 
 ### index.html
 
@@ -1183,5 +1182,151 @@ Topcat's main page.  Pulls in all the scripts.  Defines the navigation bar, foot
 I recall adding the 'loading_message' div to display "Loading..." during startup; but I can't remember how it works with the ng-cloak attribute on the body!
 The intention was to avoid showing just a blank screen while Topcat starts up; and if Topcat hangs (or dies) during startup, then "Loading..." is left on-screen,
 which was considered (slightly) better than a mere blank page!
+
+### abstract-home.html
+
+Uses home.controller to iterate over the main tabs. The active tab is determined by `$state.includes(tab.showState)`.
+
+### admin.html
+
+The Admin tab view. Uses admin.controller to iterate over the admin tabs.
+
+### admin-downloads.html
+
+View for the Downloads tab within the Admin view.  If there are multiple facilities then a separate tab (and downloads
+list) is shown for each.
+
+The downloads view itself is typical for ui-grid views:
+
+```
+<div ng-if="adminDownloadsController.gridOptions" class="col-md-12">
+    <div ui-grid="adminDownloadsController.gridOptions" ui-grid-infinite-scroll class="browse-grid" take-up-remaining-height ui-grid-resize-columns>
+        <div class="no-rows row" ng-show="isEmpty">
+            <div class="col-md-2 col-md-offset-5 empty-message">
+                <span translate="BROWSE.EMPTY"></span>
+            </div>
+        </div>
+    </div>
+</div>
+```
+
+The real work is done by the ui-grid configuration in the admin-downloads.controller; here the content of the ui-grid div
+defines the content when the grid is empty.
+
+### admin-messages.html
+
+The Admin Messages view. This is defined as a form with fields for the Service Status and Maintenance Mode messages
+and toggles.
+
+### browse-entities.html
+
+This defines the contents of the Browse view. The top row contains the breadcrumbs (note the use of `compile` so that markup in the breadcrumb template is evaluated) and the total count.  Within the count div,
+
+```
+<span ng-if="browseEntitiesController.totalItems === undefined" class="loading">&nbsp;</span>
+```
+
+triggers the (css-defined) 'spinner' to appear when `totalItems` has not (yet) been calculated.
+
+If uploading is enabled, an Upload button is added.
+
+There are placeholders for an alternative grid view (possibly defined by plugins).  Otherwise, the normal grid view is shown.  There are two near-identical divs, for scrolled and paginated views. Both contain divs that are shown when there are no results, or when the content is loading.
+
+### browse-facilities.html
+
+The top-level browse view when Topcat is configured for multiple facilities. This is similar to, but much simpler than, the generic browse-entities template.
+
+### cart.html
+
+Content of the modal dialog for the user's cart.  There are alternative ui-grid divs for scrolled and paginated views.
+The footer shows message(s) if size/count limits are exceeded, and an iterated button element for each of the controller's defined buttons.
+
+### datetime-picker.html
+
+View for the datetime-picker directive. I've never really looked at this. It uses uib-datepicker to provide a calendar/time input dialog on date-type columns in the browse views.
+
+### download-cart.html
+
+View for the Download Cart dialog. For once, this uses a table rather than a ui-grid for its contents. The column headers
+are: (target) file name, download transport type, size, estimated download time (with a connection speed choice list) and facility name (when there are multiple facilities).
+The rows iterate over the download-cart.controller's downloads list. (I believe that there can only be one entry per facility.) There is a text input field for the filename (with a generated default) and a choice list for the download types.
+Below the table are placeholders for is-archived / is-staged messages, and an input box for an email address for two-level / staged downloads.
+The table is replaced by a "Submitting..." message during submission. _(This can get stuck if submission fails.)_
+The footer contains Submit and Cancel buttons.
+
+### downloads.html
+
+View for the user's (modal) Downloads dialog; essentially a ui-grid view (with scrolled/paged alternatives).
+
+### login.html
+
+The login view. This is fairly straightforward. The choice inputs for Facility and Authentication Type are only
+present when there are choices. 
+
+The username / password inputs are only shown when `loginController.showCredInputs()` returns true. Originally this was the case when the chosen authenticator required them; but now they need to appear if _any_ button-based authenticator requires them. 
+
+_This causes some complexities with form validation if a button authenticator requires inputs but the user chooses a choice-list authenticator that does not require them. Ideally, configurations that allow this should be avoided!_
+
+There is a Login button to use the authenticator chosen from the choice list (if any), and buttons for each authenticator configured with its own button; followed by any extra buttons defined in the configuration.
+
+### main-browse.html
+
+A tiny view that acts as a template for the `home.browse` state, with placeholders for the browse and metatabs content.
+
+### main-my-data.html
+
+A tiny view that acts as a template for the `home.my-data` state, with placeholders for the browse and metatabs content.
+
+### main-search.html
+
+View for the Search tab; contains more detail than the other main- views. There is a sidebar for the numerous search inputs, and placeholders for the results and metatabs content.
+
+### maintenance-mode.html
+
+Page shown when maintenanceMode is on.
+
+### partial-meta-panel.html
+
+Contains the tabs for the metatabs panel - the "info" view that shows details for a selected entity row in browse views.
+
+### partial-my-data-panel.html
+
+The contents of the My Data tab.  
+When there are multiple facilities, it shows a separate tab for each one.
+There's a placeholder for (templates defined by) any externalGridFilters.
+Similar to other browse views, there are two ui-grid divs, for scrolled and paginated views, each with "no content" and "loading" divs.
+
+### remove-download-modal.html
+
+I can find no references to this anywhere else. It looks like it may have been for a dialog to confirm removal of a download; but I don't know if it was ever used.
+
+### search-parameter.html
+
+View for the search-parameter.controller. Used to add a new parameter filter.  There is an initial choice list of parameter types, and a large div that provides
+different inputs based on the type selection:
+
+  * for strings, free input or choice from a configured list, depending on the parameter configuration
+  * for numeric and date types, a choice for Match or Range filters
+  * numeric match or range inputs
+  * date match or range inputs 
+
+### search-results.html
+
+View to display search results.  This shows up to three headers (for investigations, datasets and datafiles) depending which are enabled in the configuration.
+For each tab there is a corresponding grid view, with divs for "loading" and "no results". Unlike the other browse grid views, only scrolling is supported - there
+is no separate pagination case.
+
+### search-sample.html
+
+View for the modal dialog to input a Sample search string.
+
+### search-start.html
+
+Almost a one-liner!  Shown on first use of the Search tab, before there are any results to show. In app.js, associated with the state 'home.search.start' and the URL '/start'.
+
+### upload.html, upload-area.html
+
+Used in the Upload mechanism, described elsewhere.
+
 
 
